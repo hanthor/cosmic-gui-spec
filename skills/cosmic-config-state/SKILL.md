@@ -54,8 +54,7 @@ apps receive live updates through `Application::system_theme_update` /
 
 ## Not GSettings
 
-COSMIC has no dconf/GSettings layer. `[derived]` Do not ship a `.gschema.xml`;
-Flatpak needs filesystem access only if you read other apps' config:
-`--filesystem=xdg-config/cosmic:rw` plus `--talk-name=com.system76.CosmicSettingsDaemon`
-appears in the community calculator manifest (see `skills/flatpak-packaging`).
+COSMIC has no dconf/GSettings layer. `[derived]` Do not ship a `.gschema.xml`.
+In Flatpak, libcosmic resolves config to the host's `~/.config/cosmic` (`get_config_dir`,
+`lib.rs:15-36`), so the manifest needs `--filesystem=xdg-config/cosmic:rw` (see `skills/flatpak-packaging`).
 Never write another app's config (cosmic-settings does for system settings; you should not).

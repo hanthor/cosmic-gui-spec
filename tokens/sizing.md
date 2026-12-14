@@ -14,7 +14,6 @@ All `[lib]` unless noted. Source: `src/core.rs`, `src/app/settings.rs`.
 | **Condensed breakpoint** | 280 + 8 + 360 = **648 px** (x scale); **+352 = 1000 px** while a non-overlay context drawer is open | `core.rs` `is_condensed_update` |
 | Window border padding | 7 (8 when maximized), overridable `window.border_padding` | `app/mod.rs` `view_main` |
 | Settings page content width | `[tmpl]` 600 for the centered content column | cosmic-app-template `src/app.rs` view() |
-| Header-bar toggle / icons | uses theme spacing; do not fix | |
 
 When condensed, `Core::is_condensed()` is true: the nav bar is toggled (hidden by default,
 `toggled_condensed`), and nav bar and context drawer are not kept open together

@@ -34,11 +34,15 @@ binary, icon to `/app/share/icons/hicolor/scalable/apps/<id>.svg`, metainfo to
 `/app/share/metainfo/<id>.metainfo.xml`, desktop to `/app/share/applications/<id>.desktop`.
 Verify the runtime/base versions are current before use (not checked against Flathub).
 
-Sandbox minimality `[derived]`: `--filesystem=xdg-config/cosmic:rw` grants write to
-every COSMIC config (including the user's theme). Prefer read-only
-(`:ro`) unless your app must change shared COSMIC settings; the settings-daemon
-talk-name is what delivers live theme/config updates in the sandbox
-(libcosmic `get_config_dir`/`get_state_dir` have explicit Flatpak handling, `cosmic-config/src/lib.rs:15-56`).
+Sandbox notes `[lib]`: inside Flatpak (`FLATPAK_ID` set) `cosmic_config::get_config_dir`
+uses `HOST_XDG_CONFIG_HOME` if present, else `$HOME/.config` (`cosmic-config/src/lib.rs:15-36`), and
+state likewise (`:38-56`). So your app's own cosmic-config lives under the *host's*
+`~/.config/cosmic/<APP_ID>/`, and the manifest needs `--filesystem=xdg-config/cosmic:rw` to
+persist settings and read the system theme (the calculator manifest does exactly that).
+`[derived]` This grants write access to every COSMIC config including the user's theme: no narrower
+per-app path was found. Use `:ro` only for an app that never saves settings. The two
+`--talk-name=com.system76.CosmicSettingsDaemon*` entries are what the calculator manifest uses for live settings;
+whether they are strictly required was not tested.
 Add `--socket=pulseaudio` etc. only if used. File pickers: feature `xdg-portal` (no extra filesystem).
 
 ## just recipes (template `justfile`)

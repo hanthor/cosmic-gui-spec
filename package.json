@@ -1,0 +1,12 @@
+{
+  "name": "cosmic-gui-spec",
+  "version": "0.1.0",
+  "description": "Build, audit and fix native COSMIC desktop apps and applets (libcosmic/iced, Rust) with AI agents: tokens, component notes, skills, real-app audits and lint scripts. Counts: run scripts/counts.sh.",
+  "keywords": ["pi-package", "cosmic", "libcosmic", "iced", "rust", "gui", "design-system"],
+  "author": "hanthor",
+  "license": "Apache-2.0",
+  "repository": "github.com/hanthor/cosmic-gui-spec",
+  "pi": {
+    "skills": ["./skills"]
+  }
+}

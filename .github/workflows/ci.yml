@@ -1,0 +1,19 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y shellcheck appstream desktop-file-utils
+      - name: shellcheck
+        run: shellcheck scripts/*.sh tests/*.sh
+      - name: Frontmatter, links, audits, counts
+        run: scripts/validate-spec.sh
+      - name: Lint fixtures
+        run: tests/run-tests.sh

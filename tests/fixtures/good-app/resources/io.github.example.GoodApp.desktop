@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Good App
+Comment=A fixture
+Type=Application
+Icon=io.github.example.GoodApp
+Exec=good-app %F
+Terminal=false
+StartupNotify=true
+Categories=Utility;

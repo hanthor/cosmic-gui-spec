@@ -13,7 +13,11 @@ fn view() {
         .padding([8, 16])
         .push(widget::text("Hello world").size(18))
         .push(widget::button::suggested("Save changes"));
-    let _ = widget::container(widget::space::horizontal()).width(cosmic::iced::Length::Fixed(240.0));
+    let _ = widget::container(widget::text("")).width(cosmic::iced::Length::Fixed(240.0));
+    let _split = widget::text::monotext(log())
+        .size(12);
+    let _lit = Color::from_rgba(0.1, 0.2, 0.3, 0.5);
+    let _r = Border { radius: 4.0.into(), ..Default::default() };
     let _bg = Color::from_rgb(0.1, 0.2, 0.3);
     let _ok = widget::column::with_capacity(1).spacing(8); // lint-ignore: hardcoded-spacing fixture
 }
@@ -30,4 +34,9 @@ fn icons() {
 fn chrome() {
     let _ = cosmic::widget::tab_bar::horizontal(todo!());
     let _ = cosmic::widget::menu::bar(vec![]);
+}
+
+fn save() {
+    let dir = std::env::var("XDG_CONFIG_HOME").unwrap_or_default();
+    let _ = std::fs::write(format!("{dir}/bad.json"), "{}");
 }

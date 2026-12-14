@@ -31,6 +31,9 @@ Catalog: [INDEX.md](INDEX.md).
 Lint rules: `app-id-consistency` `hardcoded-spacing` `hardcoded-size` `hardcoded-color`
 `hardcoded-radius` `hardcoded-text-size` `missing-i18n` `deprecated-api` `config-storage`
 `min-size` `metainfo` `desktop-entry` `template-leftover`. Suppress with `// lint-ignore: <rule>`.
+The lint skips `#[cfg(test)]` items and test files, accepts an app's own `tr()` catalogue instead of `i18n.toml`,
+exempts `Length::Fixed` on spacers, icon boxes and 1-2 px rules, and a radius or size commented
+`// circle` / `// dot`; only an app that writes its own files needs cosmic-config.
 Test them: `tests/run-tests.sh` (good and bad fixtures).
 
 ## Install

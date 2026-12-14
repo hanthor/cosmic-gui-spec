@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Idioms App
+Comment=A fixture
+Type=Application
+Icon=io.github.example.IdiomsApp
+Exec=good-app %F
+Terminal=false
+StartupNotify=true
+Categories=Utility;

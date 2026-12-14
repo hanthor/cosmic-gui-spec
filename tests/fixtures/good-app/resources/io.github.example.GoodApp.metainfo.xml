@@ -7,7 +7,7 @@
   <summary>A lint fixture</summary>
   <description><p>Fixture used by the lint tests.</p></description>
   <launchable type="desktop-id">io.github.example.GoodApp.desktop</launchable>
-  <provides><id>com.system76.CosmicApplication</id></provides>
+  <provides><id>com.system76.CosmicApplication</id><binary>good-app</binary></provides>
   <url type="homepage">https://example.invalid/good-app</url>
   <developer id="example.invalid"><name>Example</name></developer>
   <content_rating type="oars-1.1" />

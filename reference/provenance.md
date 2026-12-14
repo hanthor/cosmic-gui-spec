@@ -33,3 +33,12 @@ current upstream HEAD so you can see drift).
 
 Prefer, in order: libcosmic source at the pinned commit > `examples/` in
 libcosmic > cosmic-app-template > official apps (audits/) > docs/blogs.
+
+## What was actually run (2026-12-14)
+
+- `cargo generate` of the template at `27c431a` (cargo-generate 0.26.1) succeeded; after changing
+  the placeholder `APP_ID` (`dev.mmurphy.Test`, not templated) the generated app passed `cargo check`
+  (exit 0) against then-current libcosmic with 3 deprecation warnings (the `cosmic::app::context_drawer` path).
+  Not run: `cargo build`, launching the app, Flatpak build, screen-reader tests.
+- `scripts/lint-app.sh` run on cosmic-calculator, cosmic-app-template, cosmic-edit, cosmic-player,
+  the generated app, and the fixtures in `tests/` (`tests/run-tests.sh`); `shellcheck` clean.

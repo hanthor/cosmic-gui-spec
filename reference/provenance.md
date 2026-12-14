@@ -12,6 +12,13 @@ current upstream HEAD so you can see drift).
 | pop-os/cosmic-icons | `f1a282a0822aed1f0083dd2ab2e6c65bd5b401eb` | 2026-09-30 | source of `reference/icons-cosmic.txt` |
 | pop-os/cosmic-epoch | `8653f82a0094894ef69c685923e5f78371b70f8c` | 2026-11-24 | trademark policy, component list |
 | pop-os/cosmic-applets | `c5c3a7ed2cec86305a22fae02832de4b9994ae3d` | 2026-12-12 | |
+| pop-os/cosmic-applet-template | `58f506fd800724fd64e1056f36a745800a1a6d52` | 2026-08-13 | read, not compiled |
+| pop-os/libcosmic-book | `1800d38d53f103466547d3df770067f91726b956` | 2026-04-29 | all 17 files read |
+| pop-os/cosmic-flatpak-runtime | `c155df005a274008411e870cd01bd20dfdae4934` | 2026-04-13 | BaseApp/Sdk manifests |
+| pop-os/cosmic-flatpak | `b242308e890ca7a228b1c4daeab942f0dccfd595` | 2026-12-09 | 70 JSON manifests tallied |
+| pop-os/cosmic-settings-daemon | `ce59aedbff6b427094cfee094d9baaf76263967a` | 2026-12-07 | config watch D-Bus names |
+| pop-os/cosmic-settings, cosmic-panel | `8ae4259182df322271f9f04f4ea5723ec084c0b7`, `682cd41ba7f586659356de61cd608641a9892e98` | 2026-12-11, 2026-12-10 | X-CosmicApplet consumers, panel keys |
+| core apps (second pass) | same commits as the matching `audits/*.md` | | `reference/core-apps/` |
 | app audits | see each `audits/*.md` header | | each records its own commit |
 
 ## Epoch / versioning caveats
@@ -33,6 +40,12 @@ current upstream HEAD so you can see drift).
 
 Prefer, in order: libcosmic source at the pinned commit > `examples/` in
 libcosmic > cosmic-app-template > official apps (audits/) > docs/blogs.
+
+## What was actually run (second pass, 2026-12-14)
+
+- `cosmic-theme` at `82eabc8` (with the `iced` submodule at `911a6de`) was compiled and an example serialized
+  `Theme::{dark,light,high_contrast_dark,high_contrast_light}_default()` to JSON: source of `tokens/palette-defaults.md`.
+  Nothing else was compiled or launched.
 
 ## What was actually run (2026-12-14)
 

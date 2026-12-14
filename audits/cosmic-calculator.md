@@ -120,7 +120,7 @@ Application (APP_ID dev.edfloreshz.Calculator, size_limits min 270x450, default 
 | Dialogs (`dialog()` / `widget::dialog`) | none; toasts only | grep `dialog` in `src/` found nothing |
 | Config (cosmic-config id, `#[version]`) | id = APP_ID, `CONFIG_VERSION: u64 = 1`, derive `CosmicConfigEntry` with fields `app_theme`, `history`; no `#[version]` attribute, version passed to `Config::new` | `src/app/config.rs:10-20` |
 | i18n (`fl!`, `i18n/` languages) | fluent via `i18n-embed` + `rust-embed`, own `fl!` macro wrapper; fallback `en`; 14 language dirs | `src/core/localization.rs:11-27`, `i18n.toml:1`, `i18n/` |
-| Desktop entry keys beyond the basics | `Categories=COSMIC;Utility;`, `StartupNotify=true`, `MimeType=` (empty), `Exec=cosmic-ext-calculator %F` (takes `%F` though app takes no files); `Keywords=Folder;Manager;` (copy-paste error, unrelated to a calculator); no `X-` keys | `res/app.desktop:17-28` |
+| Desktop entry keys beyond the basics | `Categories=COSMIC;Utility;`, `StartupNotify=true`, `MimeType=` (empty), `Exec=cosmic-ext-calculator %F` (takes `%F` though app takes no files); `Keywords=Folder;Manager;` (copy-paste error, unrelated to a calculator; re-read 2026-12-14 at `dad0432`, `res/app.desktop` still has `Keywords=Folder;Manager;`); no `X-` keys | `res/app.desktop:17-28` |
 | Metainfo `<provides>` | `<id>com.system76.CosmicApplication</id>` and `<binary>cosmic-ext-calculator</binary>`; launchable desktop-id | `res/metainfo.xml:134-137`, `res/metainfo.xml:61` |
 | Feature flags in Cargo.toml | `about`, `multi-window`, `single-instance`, `tokio`, `winit`, `wgpu`. No `a11y`, no `xdg-portal`, no `dbus-config`, no `desktop` | `Cargo.toml:19-32` |
 | Hard-coded sizes vs `theme::spacing()` | 14 `spacing.space_*` uses (from `cosmic::theme::active().cosmic().spacing`, `src/app.rs:318`); literals: `.spacing(2)` (`src/app.rs:517`), `.spacing(4.0)` (`src/app.rs:295`), `.padding(0)` (`src/app.rs:158`); `button_font_size 20.0`/`input_font_size 32.0` (`src/app.rs:238-239`) | `src/app.rs` |
@@ -129,11 +129,11 @@ Application (APP_ID dev.edfloreshz.Calculator, size_limits min 270x450, default 
 
 - **Spacing source**: reads `cosmic::theme::active().cosmic().spacing` once per `view()` (`src/app.rs:318`) rather than `cosmic::theme::spacing()`. Same data, different accessor.
 - **No settings UI for theme**: `AppTheme { Dark, Light, System }` exists with a `theme()` mapper (`src/app/config.rs:37-56`) and is applied at startup (`src/app/settings.rs:34`) and in `update_config` (`src/app.rs:818`), but grep finds no view that changes it; it is config-file-only.
-- **Config subscription mismatch**: the first `config_subscription` is keyed on `APP_ID`/`CONFIG_VERSION` but maps updates with the type `Update<ThemeMode>` (`src/app.rs:780-785` (typed at `785`)), i.e. the wrong type parameter for an app config; only used to trigger `SystemThemeModeChange`. Looks like a copy-paste from the template, probably accidental.
+- **Config subscription mismatch**: the first `config_subscription` is keyed on `APP_ID`/`CONFIG_VERSION` but maps updates with the type `Update<ThemeMode>` (`src/app.rs:780-785` (typed at `785`)), i.e. the wrong type parameter for an app config; only used to trigger `SystemThemeModeChange`. Looks like a copy-paste from the template, probably accidental. **Re-read 2026-12-14 at `dad0432`: confirmed**; the explicit annotation `update: Update<ThemeMode>` is at `src/app.rs:785`, same as the second subscription at `:800`.
 - **Metainfo provides** lists `com.system76.CosmicApplication` as an `<id>` (`res/metainfo.xml:135`), which is the template's convention, not the app's own id.
 - **Locale probe by shelling out**: `uses_decimal_comma` runs `locale -ck decimal_point` (`src/app/operations.rs:211-216`); not a libcosmic pattern.
 - `version("0.2.1")` hard-coded in About (above).
 
 ## Not verified
 
-Did not build or run. libcosmic API names were read from call sites only; I did not check them against the pinned libcosmic revision. Number of languages counted from directory listing, not completeness of translations.
+Did not build or run. libcosmic API names were read from call sites only; I did not check them against the pinned libcosmic revision. The two copy-paste findings (config subscription type, `Keywords=Folder;Manager;`) and the `com.system76.CosmicApplication` provides were re-read 2026-12-14 and hold. Number of languages counted from directory listing, not completeness of translations.

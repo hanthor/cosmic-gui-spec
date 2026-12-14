@@ -152,4 +152,4 @@ X-OverflowPriority=10
 
 ## Not verified
 
-Did not build or run. Did not audit the other 13 applets or `cosmic-panel-button`. How the panel consumes `X-CosmicHoverPopup` values / `X-OverflowPriority` semantics is inferred from names only (unverified). a11y behavior was not checked. libcosmic line numbers are from a different commit than the lockfile pin.
+Did not build or run. Did not audit the other 13 applets or `cosmic-panel-button`. Parsing of the `X-*` keys is now read (cosmic-panel `682cd41` `space/applets.rs:74-92`: `X-OverflowPriority` is a `u32`, `X-CosmicShrinkable` must equal `true`, `X-CosmicHoverPopup` takes `left|right|top|bottom|center|start|end`, other values such as `Auto` mean the default anchor); how overflow priority orders applets in `space/layout.rs` was not traced. a11y behavior was not checked. libcosmic line numbers are from a different commit than the lockfile pin.

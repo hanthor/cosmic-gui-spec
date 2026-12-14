@@ -125,6 +125,23 @@ if [ "$uses_cosmic" = 1 ] && [ ! -f i18n.toml ]; then
   emit WARN missing-i18n "." "no i18n.toml (template ships one); app strings cannot be localized"
 fi
 
+section "Core-app house style (tab-bar-height, menu-item-width)"
+# file-level checks: a call chain spans lines, so test the whole file. Evidence: reference/core-app-conventions.md
+filerule() { # rule call-regex needed-regex message
+  local rule=$1 call=$2 need=$3 msg=$4 f hits=0
+  while IFS= read -r -d '' f; do
+    if grep -qE "$call" "$f" && ! grep -qE "$need" "$f" && ! grep -q "lint-ignore: $rule" "$f"; then
+      emit WARN "$rule" "$f" "$msg"; hits=$((hits + 1))
+    fi
+  done < <(rs_files)
+  [ "$hits" -eq 0 ] && echo "  ok ($rule)"
+  return 0
+}
+filerule tab-bar-height 'tab_bar::horizontal\(' 'button_height\(' \
+  "tab_bar::horizontal defaults to 44 px buttons; cosmic-files/edit/term all set .button_height(32)"
+filerule menu-item-width 'menu::bar\(' 'item_width\(' \
+  "menu bar items default to 150 px wide; cosmic-files/edit/term/player set Uniform(320..360)"
+
 section "Deprecated / drift (deprecated-api)"
 scan WARN deprecated-api 'cosmic::app::(context_drawer|ContextDrawer)|app::context_drawer::(context_drawer|about)\(' \
   "deprecated at libcosmic 82eabc8: use cosmic::widget::context_drawer / ContextDrawer / about"

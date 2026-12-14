@@ -26,3 +26,8 @@ fn icons() {
     let _ = cosmic::widget::icon::from_name("go-previous-symbolic");
     let _ = cosmic::widget::icon::from_name("not-a-real-icon-symbolic");
 }
+
+fn chrome() {
+    let _ = cosmic::widget::tab_bar::horizontal(todo!());
+    let _ = cosmic::widget::menu::bar(vec![]);
+}

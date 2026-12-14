@@ -36,7 +36,8 @@ Dark (`dark.ron`) / Light values are `accent_*` fields of `CosmicPaletteInner`.
 Dark: blue `#63D0DF`, indigo `#A1C0EB`, purple `#E79CFE`, pink `#FF9CB1`,
 red `#FDA1A0`, orange `#FFAD00`, yellow `#F7E062`, green `#92CF9C`,
 warm grey `#CABAB4`. Neutrals `neutral_0 #000000` .. `neutral_10 #FFFFFF`.
-(Light values: read `light.ron`.) Note the default accent labelled "blue" is a
+Light accents differ (blue is dark teal `#00525A`). Computed defaults for dark, light and high-contrast, including
+containers, buttons and status colors: `tokens/palette-defaults.md`. Note the default accent labelled "blue" is a
 cyan-ish `#63D0DF` in dark mode; do not assume a GNOME-like blue.
 
 ## Rules for the linter

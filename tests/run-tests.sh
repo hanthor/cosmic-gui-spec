@@ -13,7 +13,8 @@ check test -z "$(echo "$out" | grep -E '^(WARN|ERROR)')"
 out=$(scripts/lint-app.sh tests/fixtures/bad-app 2>&1); rc=$?
 check test "$rc" -eq 1
 for rule in app-id-consistency hardcoded-spacing hardcoded-size hardcoded-color hardcoded-text-size \
-            missing-i18n deprecated-api config-storage min-size metainfo template-leftover; do
+            missing-i18n deprecated-api config-storage min-size metainfo template-leftover \
+            tab-bar-height menu-item-width; do
   check grep -q "^\(WARN\|ERROR\) $rule:" <<< "$out"
 done
 # lint-ignore must suppress exactly one finding (the .spacing(8) line)

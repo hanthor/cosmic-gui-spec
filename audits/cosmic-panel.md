@@ -50,7 +50,7 @@ pub const VERSION: u64 = 1;
 ### Desktop-entry keys the panel actually reads
 - **Where**: `cosmic-panel-bin/src/space/applets.rs:74-92`
 - **Keys** (all from that range): `X-HostWaylandDisplay` (presence only; requests a real Wayland display via a privileged security-context socket), `X-OverflowMinSize` (u32), `X-OverflowPriority` (u32), `X-CosmicShrinkable` (`== "true"`), `X-MinimizeApplet` (u32), `X-CosmicHoverPopup` (parsed to `AppletAutoClickAnchor`, falls back to default), `X-NotificationsApplet` (presence only).
-- **Why it matters**: `X-CosmicApplet` is NOT read anywhere in this repo (grep `X-CosmicApplet` over `cosmic-panel-bin/src` finds nothing); it is present in every applet desktop file in cosmic-applets, so it is presumably consumed elsewhere (e.g. cosmic-settings listing) - unverified. `NoDisplay=true` is likewise not read here.
+- **Why it matters**: `X-CosmicApplet` is NOT read anywhere in this repo (grep `X-CosmicApplet` over `cosmic-panel-bin/src` finds nothing); it is present in every applet desktop file in cosmic-applets, so it is consumed elsewhere: **resolved 2026-12-14**, cosmic-settings `8ae4259` `pages/desktop/panel/applets_inner.rs:571` (applet picker requires the key) and `pages/applications/startup_apps.rs:525` (startup list hides entries that have it). `NoDisplay=true` is likewise not read here.
 
 ### What the panel gives each applet at launch (env + protocol)
 - **API**: environment variables, an inherited socket fd, and the applet-manager protocol
@@ -92,4 +92,4 @@ pub const VERSION: u64 = 1;
 
 ## Not verified
 
-Did not build or run. Did not read the popup/overflow/layout code, `data/default_schema` (absent), the cosmic-protocols XML, or how `X-CosmicHoverPopup` values (`Auto`/`End`) change behavior. Consumers of `X-CosmicApplet` are unknown. Only 5 of the roughly 60 source files were opened.
+Did not build or run. Did not read the popup/overflow/layout code, `data/default_schema` (absent), the cosmic-protocols XML, or how `X-CosmicHoverPopup` values (`Auto`/`End`) change behavior. `X-CosmicApplet` consumers were later found in cosmic-settings (see above). `X-CosmicHoverPopup` values: `left|right|top|bottom|center|start|end`, anything else (including `Auto`) = default anchor (`space/panel_space.rs:172-200`). Only 5 of the roughly 60 source files were opened.

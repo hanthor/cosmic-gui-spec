@@ -24,6 +24,7 @@ official apps, pinned in `reference/provenance.md`. Your `Cargo.lock` is your li
 | .desktop, metainfo, app id, icon | `skills/desktop-entry-metainfo/SKILL.md` |
 | Flatpak / just / distro packaging | `skills/flatpak-packaging/SKILL.md` |
 | "Is this native?" / port vs rewrite | `skills/native-ness/SKILL.md` |
+| Match the core apps' look and feel | `skills/cosmic-look-and-feel/SKILL.md`, `reference/core-app-conventions.md` |
 | Audit or polish an app | `skills/cosmic-audit/SKILL.md` (first run `scripts/lint-app.sh <dir>`) |
 
 ## Route by lookup
@@ -31,13 +32,13 @@ official apps, pinned in `reference/provenance.md`. Your `Cargo.lock` is your li
 | Need | Read |
 |------|------|
 | Spacing / radii / density | `tokens/spacing.md`, `tokens/radii.md` |
-| Colors, accent, theme accessors | `tokens/color.md` |
+| Colors, accent, theme accessors | `tokens/color.md`; default hex values `tokens/palette-defaults.md` |
 | Text presets | `tokens/typography.md` |
 | Window, nav, drawer sizes, breakpoint | `tokens/sizing.md` |
 | Icon names | `tokens/icons.md`; grep `reference/icons-cosmic.txt`; `scripts/check-icons.sh` |
 | A widget's API | `components/<name>.md` (list in `INDEX.md`) |
-| How an official app does X | `audits/<app>.md` (list in `INDEX.md`) |
-| Where a claim comes from / what was not verified | `reference/provenance.md` |
+| How an official app does X | `audits/<app>.md` (patterns), `reference/core-apps/<app>.md` (measured numbers) |
+| Where a claim comes from / what was not verified | `reference/provenance.md`, `reference/open-questions.md` |
 
 ## Defaults to memorize
 

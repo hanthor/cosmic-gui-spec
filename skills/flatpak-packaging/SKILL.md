@@ -5,10 +5,10 @@ description: Package a COSMIC/libcosmic app as a Flatpak (com.system76.Cosmic.Ba
 
 # Flatpak and just packaging
 
-Evidence: one real manifest, the community `cosmic-utils/calculator`
-(`dev.edfloreshz.Calculator.json`), plus the libcosmic README's publishing section.
-No official System76 manifest was found among the cloned repos (they ship
-`just`/deb packaging); treat the manifest below as a **working example, not policy**.
+Evidence (2026-12-14): the community `cosmic-utils/calculator` manifest, the Flathub copy of it
+(`flathub/dev.edfloreshz.Calculator`), and the 70 JSON manifests (plus 2 YAML, not tallied) in `pop-os/cosmic-flatpak` (`b242308`) tallied
+for finish-args. System76's own apps are not on Flathub (API 404 for CosmicFiles/Edit/Term/Store) and ship
+`just`/deb packaging. Treat manifests below as **working examples, not policy** (`reference/no-official-hig.md`).
 
 ## Where to publish (libcosmic README)
 
@@ -20,7 +20,7 @@ No official System76 manifest was found among the cloned repos (they ship
 ## Manifest essentials (calculator example)
 
 ```json
-"runtime": "org.freedesktop.Platform", "runtime-version": "25.08",
+"runtime": "org.freedesktop.Platform", "runtime-version": "25.08",   // see versions below
 "base": "com.system76.Cosmic.BaseApp", "base-version": "stable",
 "sdk": "org.freedesktop.Sdk",
 "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable", "org.freedesktop.Sdk.Extension.llvm18"],
@@ -32,17 +32,35 @@ Build module: `cargo --offline build --release` with a generated `cargo-sources.
 (the repo has `flatpak/fcg.py`, flatpak-cargo-generator), then `install -Dm0755`
 binary, icon to `/app/share/icons/hicolor/scalable/apps/<id>.svg`, metainfo to
 `/app/share/metainfo/<id>.metainfo.xml`, desktop to `/app/share/applications/<id>.desktop`.
-Verify the runtime/base versions are current before use (not checked against Flathub).
 
-Sandbox notes `[lib]`: inside Flatpak (`FLATPAK_ID` set) `cosmic_config::get_config_dir`
-uses `HOST_XDG_CONFIG_HOME` if present, else `$HOME/.config` (`cosmic-config/src/lib.rs:15-36`), and
-state likewise (`:38-56`). So your app's own cosmic-config lives under the *host's*
-`~/.config/cosmic/<APP_ID>/`, and the manifest needs `--filesystem=xdg-config/cosmic:rw` to
-persist settings and read the system theme (the calculator manifest does exactly that).
-`[derived]` This grants write access to every COSMIC config including the user's theme: no narrower
-per-app path was found. Use `:ro` only for an app that never saves settings. The two
-`--talk-name=com.system76.CosmicSettingsDaemon*` entries are what the calculator manifest uses for live settings;
-whether they are strictly required was not tested.
+Versions (2026-12-14): `pop-os/cosmic-flatpak-runtime` `c155df0` (2026-04-13) builds
+`com.system76.Cosmic.BaseApp` + `.Sdk` on `org.freedesktop.Platform` **25.08**, bundling `cosmic-icons`
+`epoch-1.0.9` and `pop-icon-theme` 3.5.1; its `flathub/com.system76.Cosmic.BaseApp` repo has one branch
+(`master`, pushed 2026-04-13). The in-repo calculator manifest uses 25.08 but the **Flathub** copy uses
+`runtime-version` **26.08** with `base-version` `stable` and llvm23; 3 `cosmic-flatpak` manifests also pair
+`base-version: stable` with runtime 26.08, so that combination is in use (not built here). Top-level `runtime-version` across the 70 `cosmic-flatpak` JSON manifests: 25.08 x57, 26.08 x4, 24.08 x3, GNOME `50` x1
+(the rest nest it); 51 declare `base: com.system76.Cosmic.BaseApp` (re-grep before relying). COSMIC desktop release at the time: `epoch-1.12.0` (2026-12-01).
+
+Sandbox notes `[lib]` (read at libcosmic `82eabc8`, cosmic-settings-daemon `ce59aed`):
+- Inside Flatpak (`FLATPAK_ID` set) `cosmic_config::get_config_dir` returns `$HOST_XDG_CONFIG_HOME` if set, else
+  `$HOME/.config` (`cosmic-config/src/lib.rs:15-36`; state likewise `:38-56`), never the sandbox's `XDG_CONFIG_HOME`.
+  Your app's own config therefore lives at the host `~/.config/cosmic/<APP_ID>/`.
+- `--filesystem=xdg-config/cosmic:rw` is needed to **persist** settings (writes go to that path) and
+  `:ro` is enough to **read** the user's theme and accent (`cosmic_theme::Theme::get_entry`; on failure libcosmic
+  silently falls back to the built-in default theme, `src/theme/mod.rs:88-114`). 56 of 70 `cosmic-flatpak`
+  manifests use `:rw`, 8 use `:ro`. Granting `:rw` exposes every COSMIC config (including the user's theme and
+  shortcuts). `[derived, untested]` narrower: `xdg-config/cosmic:ro` plus `xdg-config/cosmic/<APP_ID>:create`.
+  What happens with no filesystem permission at all was not run (unverified).
+- Settings daemon talk-names are **optional, for live updates only**. libcosmic tries
+  `settings_daemon_proxy()` at start (`src/app/cosmic.rs:123`, `.ok()`); with a proxy,
+  `Core::watch_config/watch_state` use the daemon's D-Bus watchers (feature `dbus-config`, on by default), else
+  an inotify file watcher on the config dir (`src/core.rs:462-500`, `cosmic-config/src/lib.rs:360-399`).
+  The daemon serves per-config objects under well-known names
+  `com.system76.CosmicSettingsDaemon.{Config|State}.<id>.V<n>` (`cosmic-settings-daemon/src/main.rs:118-130`),
+  so a sandbox needs both `--talk-name=com.system76.CosmicSettingsDaemon` and `--talk-name=com.system76.CosmicSettingsDaemon.*`
+  (58 and 21 of 70 manifests; 5 use `.Config.*`). If the first is granted without the second, watcher creation
+  fails and retries with backoff (`cosmic-config/src/dbus.rs:100-125`): inferred, not run. **Note** the Flathub
+  calculator manifest has only the first. Safe choices: both names, or neither (inotify fallback, needs the filesystem permission).
 Add `--socket=pulseaudio` etc. only if used. File pickers: feature `xdg-portal` (no extra filesystem).
 
 ## just recipes (template `justfile`)

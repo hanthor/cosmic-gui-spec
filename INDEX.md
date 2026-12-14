@@ -1,9 +1,9 @@
 # Index (catalog)
 
 Agents: start at [SKILL.md](SKILL.md). This is the human-browsable list; counts are
-generated (`scripts/counts.sh`): <!-- count:skills -->12<!-- /count --> skills,
+generated (`scripts/counts.sh`): <!-- count:skills -->13<!-- /count --> skills,
 <!-- count:components -->15<!-- /count --> components, <!-- count:audits -->11<!-- /count --> audits,
-<!-- count:tokens -->6<!-- /count --> token files, <!-- count:scripts -->5<!-- /count --> scripts.
+<!-- count:tokens -->7<!-- /count --> token files, <!-- count:scripts -->5<!-- /count --> scripts.
 
 ## Skills
 | Skill | One line |
@@ -20,10 +20,12 @@ generated (`scripts/counts.sh`): <!-- count:skills -->12<!-- /count --> skills,
 | [flatpak-packaging](skills/flatpak-packaging/SKILL.md) | BaseApp manifest, just, distro packages |
 | [native-ness](skills/native-ness/SKILL.md) | native vs port: theme, portals, config, chrome |
 | [cosmic-audit](skills/cosmic-audit/SKILL.md) | audit and fix loop |
+| [cosmic-look-and-feel](skills/cosmic-look-and-feel/SKILL.md) | match the core apps: measured numbers and checklist |
 
 ## Tokens
 [spacing](tokens/spacing.md) · [radii](tokens/radii.md) · [color](tokens/color.md) ·
-[typography](tokens/typography.md) · [sizing](tokens/sizing.md) · [icons](tokens/icons.md)
+[typography](tokens/typography.md) · [sizing](tokens/sizing.md) · [icons](tokens/icons.md) ·
+[palette-defaults](tokens/palette-defaults.md)
 
 ## Components
 [header-bar](components/header-bar.md) · [nav-bar](components/nav-bar.md) ·
@@ -46,4 +48,9 @@ generated (`scripts/counts.sh`): <!-- count:skills -->12<!-- /count --> skills,
 [counts.sh](scripts/counts.sh) · [validate-spec.sh](scripts/validate-spec.sh) ·
 [verify-pin.sh](scripts/verify-pin.sh) · [tests/run-tests.sh](tests/run-tests.sh) ·
 [provenance](reference/provenance.md) · [no official HIG](reference/no-official-hig.md) ·
-[icon catalog](reference/icons-cosmic.txt)
+[icon catalog](reference/icons-cosmic.txt) · [open questions](reference/open-questions.md) ·
+[core-app conventions](reference/core-app-conventions.md) · core apps: [files](reference/core-apps/files.md) ·
+[edit](reference/core-apps/edit.md) · [term](reference/core-apps/term.md) · [store](reference/core-apps/store.md) ·
+[settings](reference/core-apps/settings.md) · [player](reference/core-apps/player.md) ·
+[launcher](reference/core-apps/launcher.md) · [applibrary](reference/core-apps/applibrary.md) ·
+[applets](reference/core-apps/applets.md) · [panel](reference/core-apps/panel.md)

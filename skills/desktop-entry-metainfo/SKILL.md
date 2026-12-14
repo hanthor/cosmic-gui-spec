@@ -41,7 +41,8 @@ Applets: see `skills/applets`.
 ## Metainfo (template)
 
 Required-by-template facts: `<id>` = APP_ID; `<launchable type="desktop-id">APP_ID.desktop`;
-`<provides><id>com.system76.CosmicApplication</id>` (+ `<binaries>`); `<categories><category>COSMIC`;
+`<provides><id>com.system76.CosmicApplication</id><binary>NAME</binary></provides>` (the `<binary>` goes
+directly under `<provides>`; a `<binaries>` wrapper is rejected by `appstreamcli` as `unknown-provides-item-type`); `<categories><category>COSMIC`;
 `<requires><display_length compare="ge">360</display_length>` (matches the 360 px min
 width); `<supports>` keyboard, pointing, touch; `<content_rating type="oars-1.1"/>`;
 `<icon type="remote">` URL to the raw SVG. Before Flathub: add `<description>`,

@@ -31,7 +31,7 @@ scripts/check-icons.sh /path/to/app     # icon names vs reference/icons-cosmic.t
 | 9 | A11y | feature state honest, tooltips, focus | `skills/accessibility-status` |
 | 10 | Packaging | metainfo validates, provides id, min width 360 | `skills/flatpak-packaging` |
 
-Report as `COSMIC-AUDIT.md`: per category a table `| Severity | file:line | Issue | Fix |`.
+Report as `HIG-AUDIT.md` (in the app's `docs/` or root): per category a table `| Severity | file:line | Issue | Fix |`.
 Do not report a category with no findings; do not pad. Note what you did not test (never claim a11y or tiling behavior without running).
 
 ## Step 2 - fix loop

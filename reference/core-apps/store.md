@@ -110,17 +110,12 @@ Menus: none (no menu bar). Toasts: none found. Bottom footer: progress bar + `De
 | Escape | `on_escape`: closes in order gallery, context drawer, search, app page, explore page (`src/main.rs:2307-2335`) |
 
 ## 10. Settings
-Only the `Settings` context drawer: one section `Appearance` with one item `Theme` (dropdown). Uses `settings::view_column` (`src/view.rs:370`).
-
+Only the `Settings` drawer (see 7): section `Appearance`, item `Theme`; `settings::view_column` (`src/view.rs:370`).
 ## 11. Disagreements with libcosmic defaults / tokens
 - Literal px for card internals (17/21/32 line heights) instead of tokens; card heights computed from them (`src/view.rs:95`, `src/search.rs:319`).
 - Search icon button `.padding(8)` literal where `space_xxs` is 8 only at Standard density (`src/main.rs:2616`).
 - Progress bar girth 4.0 literal with TODO (`src/main.rs:1763`).
 - Gallery backdrop alpha 0.9 is not a token (`src/view.rs:480`).
-- Content padding of `space_xl` (48) is larger than typical `space_s` page padding in the template.
-- 16 px icons for nav are bundled custom `store-*-symbolic` (not in icons-cosmic.txt; unverified there).
 
 ## Not verified
-- Rendered sizes and nav width (nothing built or run).
-- Default window size (libcosmic default not traced); decorations/resizable (no override found).
-- No-results widget type; whether `store-*` icons appear in `reference/icons-cosmic.txt`.
+- Rendered sizes and nav width (nothing built or run); no-results widget type; decorations/resizable (no override found).

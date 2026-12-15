@@ -53,4 +53,40 @@ check test "$miss" -eq 0
 # icon checker
 out=$(scripts/check-icons.sh tests/fixtures 2>&1); rc=$?
 check grep -q 'not-a-real-icon-symbolic' <<< "$out"
+
+# check-icons.sh: exit codes and edge cases (names present, RDNN skipped, nothing to check, bad target)
+check test "$rc" -eq 1
+out=$(scripts/check-icons.sh tests/fixtures/idioms-app 2>&1); rc=$?
+check test "$rc" -eq 0
+check grep -q 'checked 1 name(s), 0 not in catalog' <<< "$out"
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+mkdir "$scratch/rdnn" "$scratch/none"
+printf 'fn f() { icon::from_name("io.github.example.app"); }\n' > "$scratch/rdnn/a.rs"
+out=$(scripts/check-icons.sh "$scratch/rdnn" 2>&1); rc=$?
+check test "$rc" -eq 0
+check grep -q 'checked 1 name(s), 0 not in catalog' <<< "$out"
+printf 'fn f() {}\n' > "$scratch/none/a.rs"
+out=$(scripts/check-icons.sh "$scratch/none" 2>&1); rc=$?
+check test "$rc" -eq 0
+check grep -q 'no icon names found' <<< "$out"
+out=$(scripts/check-icons.sh "$scratch/missing" 2>&1); rc=$?
+check test "$rc" -eq 2
+check grep -q 'not a directory' <<< "$out"
+
+# counts.sh: --json matches the plain line, and --check passes on the repo as it is
+plain=$(scripts/counts.sh)
+json=$(scripts/counts.sh --json)
+check grep -qE '^\{"skills":[0-9]+,"components":[0-9]+,"audits":[0-9]+,"tokens":[0-9]+,"scripts":[0-9]+,"icons":[0-9]+\}$' <<< "$json"
+check test "$(grep -oE '[0-9]+' <<< "$plain" | tr '\n' ' ')" = "$(grep -oE '[0-9]+' <<< "$json" | tr '\n' ' ')"
+check scripts/counts.sh --check >/dev/null
+
+# counts.sh --check must fail and name the file when a documented count drifts
+mkdir "$scratch/spec"
+cp -r scripts skills components audits tokens reference README.md SKILL.md INDEX.md package.json "$scratch/spec/"
+sed -i 's|<!-- count:skills -->[0-9]*<!-- /count -->|<!-- count:skills -->999<!-- /count -->|' "$scratch/spec/README.md"
+out=$("$scratch/spec/scripts/counts.sh" --check 2>&1); rc=$?
+check test "$rc" -eq 1
+check grep -q '^README.md: count:skills is 999, actual ' <<< "$out"
+check test -z "$(grep 'counts ok' <<< "$out")"
 exit $fail

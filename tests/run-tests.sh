@@ -89,4 +89,95 @@ out=$("$scratch/spec/scripts/counts.sh" --check 2>&1); rc=$?
 check test "$rc" -eq 1
 check grep -q '^README.md: count:skills is 999, actual ' <<< "$out"
 check test -z "$(grep 'counts ok' <<< "$out")"
+
+# validate-spec.sh: a minimal valid tree passes, and each integrity rule fails with its own message
+DESC='Use when building a COSMIC app and you need the documented conventions for it.'
+mkspec() { # mkspec <dir>: minimal tree validate-spec.sh accepts
+  local d=$1
+  mkdir -p "$d/skills/one" "$d/audits" "$d/components" "$d/tokens" "$d/reference"
+  cp -r scripts "$d/"
+  printf -- '---\nname: root\ndescription: %s\n---\n# root\n' "$DESC" > "$d/SKILL.md"
+  printf -- '---\nname: one\ndescription: %s\n---\n# one\n' "$DESC" > "$d/skills/one/SKILL.md"
+  printf 'Source commit: %s\n`src/main.rs:10`\n## Not verified\nnothing\n' "$(printf 'a%.0s' $(seq 40))" > "$d/audits/app.md"
+  printf 'icon-a\n' > "$d/reference/icons-cosmic.txt"
+  printf '{"license":"Apache-2.0","pi":{"skills":["./skills"]}}\n' > "$d/package.json"
+}
+vs() { out=$("$1/scripts/validate-spec.sh" 2>&1); rc=$?; }
+
+mkspec "$scratch/vs-ok"
+vs "$scratch/vs-ok"
+check test "$rc" -eq 0
+check grep -q '^validate-spec: ok$' <<< "$out"
+
+mkspec "$scratch/vs-nofm"; printf '# no frontmatter\n' > "$scratch/vs-nofm/skills/one/SKILL.md"
+vs "$scratch/vs-nofm"
+check test "$rc" -eq 1
+check grep -q 'FAIL ./skills/one/SKILL.md: no frontmatter' <<< "$out"
+
+mkspec "$scratch/vs-short"; printf -- '---\nname: one\ndescription: Use when short\n---\n' > "$scratch/vs-short/skills/one/SKILL.md"
+vs "$scratch/vs-short"
+check test "$rc" -eq 1
+check grep -q 'description too short to carry trigger conditions' <<< "$out"
+
+mkspec "$scratch/vs-notrig"
+printf -- '---\nname: one\ndescription: Documents the conventions for a COSMIC application in great detail.\n---\n' > "$scratch/vs-notrig/skills/one/SKILL.md"
+vs "$scratch/vs-notrig"
+check test "$rc" -eq 1
+check grep -q "description has no 'Use when' trigger" <<< "$out"
+
+mkspec "$scratch/vs-noname"
+printf -- '---\ndescription: %s\n---\n' "$DESC" > "$scratch/vs-noname/skills/one/SKILL.md"
+vs "$scratch/vs-noname"
+check test "$rc" -eq 1
+check grep -q 'frontmatter lacks name' <<< "$out"
+
+mkspec "$scratch/vs-dup"
+mkdir "$scratch/vs-dup/skills/two"; cp "$scratch/vs-dup/skills/one/SKILL.md" "$scratch/vs-dup/skills/two/SKILL.md"
+vs "$scratch/vs-dup"
+check test "$rc" -eq 1
+check grep -q "duplicate name 'one'" <<< "$out"
+
+mkspec "$scratch/vs-link"; printf '[gone](missing.md)\n[web](https://example.com/x)\n' > "$scratch/vs-link/components/c.md"
+vs "$scratch/vs-link"
+check test "$rc" -eq 1
+check grep -q "components/c.md: broken link 'missing.md'" <<< "$out"
+check test "$(grep -c 'broken link' <<< "$out")" -eq 1
+
+mkspec "$scratch/vs-fence"; printf '```\n[x](missing.md)\n```\n' > "$scratch/vs-fence/components/c.md"
+vs "$scratch/vs-fence"
+check test "$rc" -eq 0
+
+mkspec "$scratch/vs-sha"; sed -i 's/^Source commit.*/Source commit: abc123/' "$scratch/vs-sha/audits/app.md"
+vs "$scratch/vs-sha"
+check test "$rc" -eq 1
+check grep -q 'audits/app.md: no full 40-char source commit' <<< "$out"
+
+mkspec "$scratch/vs-nv"; sed -i '/^## Not verified/d' "$scratch/vs-nv/audits/app.md"
+vs "$scratch/vs-nv"
+check test "$rc" -eq 1
+check grep -q "missing '## Not verified' section" <<< "$out"
+
+mkspec "$scratch/vs-cite"; sed -i '/src\/main.rs/d' "$scratch/vs-cite/audits/app.md"
+vs "$scratch/vs-cite"
+check test "$rc" -eq 1
+check grep -q 'no path:line citations' <<< "$out"
+
+mkspec "$scratch/vs-tpl"; printf 'no header\n' > "$scratch/vs-tpl/audits/TEMPLATE.md"
+vs "$scratch/vs-tpl"
+check test "$rc" -eq 0
+
+mkspec "$scratch/vs-lic"; printf '{"license":"MIT","pi":{"skills":["./skills"]}}\n' > "$scratch/vs-lic/package.json"
+vs "$scratch/vs-lic"
+check test "$rc" -eq 1
+check grep -q 'FAIL package.json invalid' <<< "$out"
+
+mkspec "$scratch/vs-noskills"; rm -r "$scratch/vs-noskills/skills"
+vs "$scratch/vs-noskills"
+check test "$rc" -eq 1
+check grep -q 'FAIL skills/ missing' <<< "$out"
+
+mkspec "$scratch/vs-count"; printf '<!-- count:skills -->7<!-- /count -->\n' > "$scratch/vs-count/README.md"
+vs "$scratch/vs-count"
+check test "$rc" -eq 1
+check grep -q '^README.md: count:skills is 7, actual 1$' <<< "$out"
 exit $fail

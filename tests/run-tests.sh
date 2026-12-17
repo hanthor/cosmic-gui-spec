@@ -184,4 +184,34 @@ mkspec "$scratch/vs-count"; printf '<!-- count:skills -->7<!-- /count -->\n' > "
 vs "$scratch/vs-count"
 check test "$rc" -eq 1
 check grep -q '^README.md: count:skills is 7, actual 1$' <<< "$out"
+# verify-pin.sh: runs against a copy in a scratch spec dir, with a stub `git` that answers ls-remote
+# from a table (nothing touches the network). Reports current/drifted per pop-os pin and skips the rest.
+mkpin() {
+  mkdir -p "$1/scripts" "$1/reference" "$1/bin"; cp scripts/verify-pin.sh "$1/scripts/"
+  cat > "$1/bin/git" <<'STUB'
+#!/bin/sh
+# usage: git ls-remote https://github.com/<repo> HEAD
+case "$2" in
+  */pop-os/same) printf '%s\tHEAD\n' aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ;;
+  */pop-os/moved) printf '%s\tHEAD\n' bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ;;
+  *) exit 128 ;;
+esac
+STUB
+  chmod +x "$1/bin/git"
+}
+vp() { out=$(PATH="$1/bin:$PATH" "$1/scripts/verify-pin.sh" 2>&1); rc=$?; }
+
+mkpin "$scratch/vp-ok"
+printf '| repo | commit |\n| pop-os/same | `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` |\n| pop-os/moved | `cccccccccccccccccccccccccccccccccccccccc` |\n| pop-os/gone | `dddddddddddddddddddddddddddddddddddddddd` |\n| other/repo | `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` |\n| pop-os/short | `abc123` |\n' > "$scratch/vp-ok/reference/provenance.md"
+vp "$scratch/vp-ok"
+check test "$rc" -eq 0
+check grep -qx 'current  pop-os/same' <<< "$out"
+check grep -qx 'drifted  pop-os/moved pinned=ccccccc head=bbbbbbb' <<< "$out"
+check grep -qx 'drifted  pop-os/gone pinned=ddddddd head=' <<< "$out"
+check test "$(grep -c . <<< "$out")" -eq 3
+
+mkpin "$scratch/vp-none"; printf 'no pins here\n' > "$scratch/vp-none/reference/provenance.md"
+vp "$scratch/vp-none"
+check test "$rc" -eq 2
+check grep -qx 'no pins found' <<< "$out"
 exit $fail

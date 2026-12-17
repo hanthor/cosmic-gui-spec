@@ -202,6 +202,7 @@ STUB
 vp() { out=$(PATH="$1/bin:$PATH" "$1/scripts/verify-pin.sh" 2>&1); rc=$?; }
 
 mkpin "$scratch/vp-ok"
+# shellcheck disable=SC2016
 printf '| repo | commit |\n| pop-os/same | `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` |\n| pop-os/moved | `cccccccccccccccccccccccccccccccccccccccc` |\n| pop-os/gone | `dddddddddddddddddddddddddddddddddddddddd` |\n| other/repo | `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` |\n| pop-os/short | `abc123` |\n' > "$scratch/vp-ok/reference/provenance.md"
 vp "$scratch/vp-ok"
 check test "$rc" -eq 0

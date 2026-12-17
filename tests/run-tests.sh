@@ -143,6 +143,7 @@ check test "$rc" -eq 1
 check grep -q "components/c.md: broken link 'missing.md'" <<< "$out"
 check test "$(grep -c 'broken link' <<< "$out")" -eq 1
 
+# shellcheck disable=SC2016 # backticks are a literal markdown fence in the fixture
 mkspec "$scratch/vs-fence"; printf '```\n[x](missing.md)\n```\n' > "$scratch/vs-fence/components/c.md"
 vs "$scratch/vs-fence"
 check test "$rc" -eq 0

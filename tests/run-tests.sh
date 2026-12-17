@@ -98,6 +98,7 @@ mkspec() { # mkspec <dir>: minimal tree validate-spec.sh accepts
   cp -r scripts "$d/"
   printf -- '---\nname: root\ndescription: %s\n---\n# root\n' "$DESC" > "$d/SKILL.md"
   printf -- '---\nname: one\ndescription: %s\n---\n# one\n' "$DESC" > "$d/skills/one/SKILL.md"
+  # shellcheck disable=SC2016 # backticks are literal markdown
   printf 'Source commit: %s\n`src/main.rs:10`\n## Not verified\nnothing\n' "$(printf 'a%.0s' $(seq 40))" > "$d/audits/app.md"
   printf 'icon-a\n' > "$d/reference/icons-cosmic.txt"
   printf '{"license":"Apache-2.0","pi":{"skills":["./skills"]}}\n' > "$d/package.json"
@@ -144,8 +145,9 @@ check grep -q "components/c.md: broken link 'missing.md'" <<< "$out"
 check test "$(grep -c 'broken link' <<< "$out")" -eq 1
 
 # The backticks below are a literal markdown fence in the fixture.
+mkspec "$scratch/vs-fence"
 # shellcheck disable=SC2016
-mkspec "$scratch/vs-fence"; printf '```\n[x](missing.md)\n```\n' > "$scratch/vs-fence/components/c.md"
+printf '```\n[x](missing.md)\n```\n' > "$scratch/vs-fence/components/c.md"
 vs "$scratch/vs-fence"
 check test "$rc" -eq 0
 
